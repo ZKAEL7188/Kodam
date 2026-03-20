@@ -1,1 +1,544 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cek Kodam Online - By Zkael</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #764ba2;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.2em;
+            border: 3px solid #ddd;
+            border-radius: 50px;
+            outline: none;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        input[type="text"]:focus {
+            border-color: #764ba2;
+            transform: scale(1.02);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(118, 75, 162, 0.4);
+            font-weight: bold;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(118, 75, 162, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            display: none;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .kodam-name {
+            font-size: 1.8em;
+            color: #764ba2;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .kodam-desc {
+            color: #555;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .emoji {
+            font-size: 4em;
+            margin-bottom: 15px;
+            display: block;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .loading {
+            display: none;
+            margin: 20px 0;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #764ba2;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            margin-top: 30px;
+            color: #888;
+            font-size: 0.9em;
+        }
+
+        .made-by {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px dashed #ddd;
+            color: #764ba2;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: gold;
+            border-radius: 50%;
+            animation: sparkle 1s linear infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔮 Cek Kodam</h1>
+        <p class="subtitle">Cari tahu khodam yang menghasutimu hari ini!</p>
+        
+        <div class="input-group">
+            <input type="text" id="namaInput" placeholder="Masukkan nama kamu..." autocomplete="off">
+        </div>
+        
+        <button onclick="cekKodam()">✨ Cek Kodam Sekarang</button>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px; color: #666;">Sedang meramal khodam...</p>
+        </div>
+        
+        <div class="result" id="result">
+            <span class="emoji" id="emoji">👻</span>
+            <div class="kodam-name" id="kodamName">Kodam Misterius</div>
+            <div class="kodam-desc" id="kodamDesc">Deskripsi khodam akan muncul di sini</div>
+        </div>
+        
+        <div class="footer">
+            <p>⚠️ Ini cuma for fun ya, jangan dibawa serius! 😄</p>
+        </div>
+        
+        <div class="made-by">
+            🚀 Made by <span style="color: #667eea;">Zkael</span> with ☕ & 💜
+        </div>
+    </div>
+
+    <script>
+        // 50 KODAM UNIK & LUCU
+        const kodamList = [
+            { 
+                name: "Kodam Es Krim Meleleh", 
+                emoji: "🍦", 
+                desc: "Khodam ini membuatmu selalu ingin jajan es krim, meskipun cuaca sedang hujan. Bahkan di pagi buta pun kamu ngidam cone strawberry." 
+            },
+            { 
+                name: "Kodam WiFi Lemot", 
+                emoji: "📶", 
+                desc: "Selalu ada di sampingmu saat sedang urgent butuh internet cepat. Download 1%... 2%... error. Karma hidupmu!" 
+            },
+            { 
+                name: "Kodam Kucing Garong", 
+                emoji: "🐱", 
+                desc: "Membuatmu terlihat cute di depan crush, tapi juga bikin kamu tiba-tiba jatuh di depan umum. Meongnya bikin gemas, nasibnya bikin ngenes." 
+            },
+            { 
+                name: "Kodam Ayam Goreng Tepung", 
+                emoji: "🍗", 
+                desc: "Setiap hari jam 10 malam pasti bikin perutmu keroncongan. Buka aplikasi ojol adalah ritual wajib. Diet? Besok aja!" 
+            },
+            { 
+                name: "Kodam Tidur Siang", 
+                emoji: "😴", 
+                desc: "Melihatmu tidur di kelas/meeting zoom dengan posisi paling nyaman. Guru/bos tidak notice, tapi temanmu screenshot." 
+            },
+            { 
+                name: "Kodam HP Lowbat", 
+                emoji: "🔋", 
+                desc: "Selalu membuat baterai hp-mu 1% saat sedang di jalan dan butuh maps. Chargeran di warteg adalah solusi hidupmu." 
+            },
+            { 
+                name: "Kodam Macet Abadi", 
+                emoji: "🛵", 
+                desc: "Setiap kamu buru-buru pasti ada aja halangan. Termasuk tiba-tiba hujan pas baru nyuci motor. Murphy's Law!" 
+            },
+            { 
+                name: "Kodam Nasi Kuning", 
+                emoji: "🍛", 
+                desc: "Membawa keberuntungan dalam hal makanan. Selalu dapet lauk favorit di warteg/warung. Sambalnya extra, harganya tetap!" 
+            },
+            { 
+                name: "Kodam Chat Dibales Lama", 
+                emoji: "💬", 
+                desc: "Bikin orang yang kamu chat selalu online tapi 'typing...' nya lama banget. 3 jam kemudian: 'o'. SABAR!" 
+            },
+            { 
+                name: "Kodam Uang 20 Ribu", 
+                emoji: "💵", 
+                desc: "Selalu bikinmu nemu uang 20rb di celana jeans yang baru dicuci. Rejeki nomplok yang selalu datang pas lagi bokek." 
+            },
+            { 
+                name: "Kodam Playlist Galau", 
+                emoji: "🎵", 
+                desc: "Saat sedang baper di malam hari, Spotify shuffle langsung play lagu-lagu 2010an galau. Sheila on 7 mode: ON." 
+            },
+            { 
+                name: "Kodam Lampu Mati", 
+                emoji: "💡", 
+                desc: "Selalu ada di kamar mandi saat kamu lupa matiin lampu dan udah rebahan. Mager level max! Biarin aja nyala..." 
+            },
+            { 
+                name: "Kodam Indomie Goreng", 
+                emoji: "🍜", 
+                desc: "Malaikat penjaga saat dompet tipis. Indomie goreng + telor adalah fine dining-mu. Michelin Star versi anak kos." 
+            },
+            { 
+                name: "Kodam Antrean Panjang", 
+                emoji: "👥", 
+                desc: "Kamu pilih antrian mana aja, yang satunya pasti lebih cepat. Pindah antrian? Yang tadi malah jadi cepat. KUTUKAN!" 
+            },
+            { 
+                name: "Kodam Kopi Tumpah", 
+                emoji: "☕", 
+                desc: "Hantu yang suka bikin tumpah minuman pas baru beli. Rugi 5k tapi viral di story. 'Hari-hari ku begitu saja...'" 
+            },
+            { 
+                name: "Kodam Password Salah", 
+                emoji: "🔐", 
+                desc: "Bikin kamu lupa password padahal baru ganti kemarin. Reset password lagi deh! 'Password cannot be same as old password'. BRUH." 
+            },
+            { 
+                name: "Kodam Hujan Dadakan", 
+                emoji: "🌧️", 
+                desc: "Datang tiba-tiba pas kamu jemur pakaian atau baru keluar salon. Payung selalu ketinggalan di rumah/rumah teman." 
+            },
+            { 
+                name: "Kodam Nonton Netflix", 
+                emoji: "🎬", 
+                desc: "Bikin kamu binge-watching sampe jam 3 pagi padahal besok kerja. 'Cuma 1 episode lagi!' *5 jam kemudian*" 
+            },
+            { 
+                name: "Kodam Kunci Hilang", 
+                emoji: "🔑", 
+                desc: "Selalu ada saat kamu terburu-buru. Kunci motor/rumah tiba-tiba teleport ke dimensi lain. Nyari 30 menit, ternyata di saku." 
+            },
+            { 
+                name: "Kodam Diskon 50%", 
+                emoji: "🏷️", 
+                desc: "Membawa keberuntungan belanja. Selalu dapet barang inceran pas lagi flash sale! Tapi check out malah jadi boros." 
+            },
+            { 
+                name: "Kodam Tisu Habis", 
+                emoji: "🧻", 
+                desc: "Datang pas kamu udah duduk manis di toilet. Tisu habis, air nggak nyemprot. Panik level: DEAD." 
+            },
+            { 
+                name: "Kodam Motor Mogok", 
+                emoji: "🏍️", 
+                desc: "Pilih motor apapun yang kamu naiki, pasti mogok di tengah jalan. Bensin penuh? Aki yang soak. Selalu ada aja!" 
+            },
+            { 
+                name: "Kodam Cewe Panggil Abang", 
+                emoji: "👧", 
+                desc: "Bikin setiap cewe yang kamu suka manggilmu 'abang' atau 'bro'. Friendzone level: LEGENDARY." 
+            },
+            { 
+                name: "Kodam Jumat Berkah", 
+                emoji: "🕌", 
+                desc: "Setiap Jumat kamu selalu dapet rejeki nomplok. Bisa dari temen traktir, nemu duit, atau minimal nasi padang gratis." 
+            },
+            { 
+                name: "Kodam Alarm Tidak Bunyi", 
+                emoji: "⏰", 
+                desc: "Membuat alarm hp-mu tidak berbunyi di hari paling penting. Bangun jam 10, meeting jam 9. Selamat berlari!" 
+            },
+            { 
+                name: "Kodam Treadmill Gym", 
+                emoji: "🏃", 
+                desc: "Membakar semangat olahraga mu... tapi cuma 3 hari. Setelah itu gym jadi tempat foto doang. 'Check in dulu ya!'" 
+            },
+            { 
+                name: "Kodam Shopee Gratis Ongkir", 
+                emoji: "🛒", 
+                desc: "Selalu kasih notif 'Gratis Ongkir' pas gajian. Dompet menangis tapi hati bahagia. COD adalah sahabatmu." 
+            },
+            { 
+                name: "Kodam Mantan Numpang Lewat", 
+                emoji: "👻", 
+                desc: "Bikin mantan sering lewat di beranda sosmedmu. Like story? Block. View profile? Block. Tapi kamu stalk balik juga." 
+            },
+            { 
+                name: "Kodam Sepatu Tali Lepas", 
+                emoji: "👟", 
+                desc: "Setiap jalan 100 meter pasti ada tali sepatu yang lepas. Ikat triple pun tetap lepas. Kutukan seumur hidup!" 
+            },
+            { 
+                name: "Kodam Kulkas Kosong", 
+                emoji: "❄️", 
+                desc: "Buka kulkas penuh harapan, tutup kulkas penuh kehampaan. Tinggal sambal botol setengah dan telur 1 butir." 
+            },
+            { 
+                name: "Kodam Tetangga Nyetrika", 
+                emoji: "🔊", 
+                desc: "Selalu ada suara nyetrik/berisik pas kamu mau tidur siang. Jam 2 siang kok nyetrika? Dendam apa gimana?" 
+            },
+            { 
+                name: "Kodam Parkir Gratis", 
+                emoji: "🅿️", 
+                desc: "Selalu nemu parkiran kosong di mall/makanan padahal ramai. Tapi pas balik, lupa parkir di mana. Muter 30 menit!" 
+            },
+            { 
+                name: "Kodam Bakso Urat", 
+                emoji: "🍲", 
+                desc: "Khodam pelindung para pemakan bakso. Selalu dapet bakso urat yang gede dan tetelan yang melimpah. Maknyus!" 
+            },
+            { 
+                name: "Kodam Update Windows", 
+                emoji: "💻", 
+                desc: "Muncul pas kamu buru-buru mau presentasi. 'Updating Windows 99%...' 2 jam kemudian masih 99%. RAGE!" 
+            },
+            { 
+                name: "Kodam Gojek Cancel", 
+                emoji: "🛵", 
+                desc: "Driver gojek selalu cancel setelah nunggu 15 menit. 'Sayang sekali driver membatalkan pesanan'. ULANG LAGI!" 
+            },
+            { 
+                name: "Kodam Foto Jelek", 
+                emoji: "📸", 
+                desc: "Bikin kamu tiba-tiba jelek di foto grup padahal udah pake filter. Temenmu glowing, kamu kayak zombie. Photoshop please!" 
+            },
+            { 
+                name: "Kodam Pulsa Nelpon", 
+                emoji: "📞", 
+                desc: "Selalu ada telepon penting pas pulsa habis. 'Maaf, pulsa Anda tidak cukup'. Darurat tapi nggak bisa isi pulsa!" 
+            },
+            { 
+                name: "Kodam Teh Botol Sosro", 
+                emoji: "🍵", 
+                desc: "Membawa vibes 90-an. Setiap minum teh botol, auto inget jingle 'Dinginnya...' dan pengen nyanyi." 
+            },
+            { 
+                name: "Kodam Sabtu Malam Minggu", 
+                emoji: "🌃", 
+                desc: "Bikin kamu jomblo ngerasa kesepian tiap Sabtu malam. Scroll IG liat story pasangan, nangis di pojokan." 
+            },
+            { 
+                name: "Kodam Remote TV Hilang", 
+                emoji: "📺", 
+                desc: "Remote selalu hilang pas lagi asyik nonton. Nyari di sofa, bantal, meja, ternyata di tangan sendiri." 
+            },
+            { 
+                name: "Kodam Gaji Habis", 
+                emoji: "💸", 
+                desc: "Tanggal 25 pasti dompet kering. 'Kan gajian tanggal 1?' Iya, tapi tanggal 2 udah habis. Cicilan is real!" 
+            },
+            { 
+                name: "Kodam Cimol Panas", 
+                emoji: "🧆", 
+                desc: "Selalu bikin kamu kepedasan cimol level 5 padahal pesen yang level 1. Air mata berlinang, mulut terbakar, tapi nagih!" 
+            },
+            { 
+                name: "Kodam Kereta Penuh", 
+                emoji: "🚃", 
+                desc: "Setiap naik KRL pasti dapet gerbong yang kayak sarden. Dempetan sama stranger, bau ketek, tapi tetap happy." 
+            },
+            { 
+                name: "Kodam Nasi Padang Dingin", 
+                emoji: "🍛", 
+                desc: "Nasi padang pesen online datangnya udah dingin. Rendangnya menggumpal, minyaknya membeku. Microwave to the rescue!" 
+            },
+            { 
+                name: "Kodam Zoom Kamera Mati", 
+                emoji: "📹", 
+                desc: "Presentasi serius di Zoom, tiba-tiba kamera mati. 'Can you hear me?' 50x. Malu-maluin level: MAX." 
+            },
+            { 
+                name: "Kodam Kue Ultah Jatuh", 
+                emoji: "🎂", 
+                desc: "Setiap tiup lilin pasti ada yang jatohin kuenya. Entah tangan sendiri atau temen iseng. Moment berharga: HANCUR." 
+            },
+            { 
+                name: "Kodam Tupperware Teman", 
+                emoji: "🥡", 
+                desc: "Kamu punya 10 tupperware tapi 9 punya temen. Mau ngembalikan malah lupa terus. Hutang tupperware selamanya." 
+            },
+            { 
+                name: "Kodam Spotify Premium", 
+                emoji: "🎧", 
+                desc: "Selalu shuffle lagu yang nggak kamu suka pas lagi free user. 'Watch this short video to continue...' NOPE!" 
+            },
+            { 
+                name: "Kodam Kipas Angin Berisik", 
+                emoji: "🌀", 
+                desc: "Kipas angin kamu bunyinya krek-krek-krek tiap malam. Mati? Gerah. Hidup? Susah tidur. Dilema abadi!" 
+            },
+            { 
+                name: "Kodam Charger Iphone", 
+                emoji: "🔌", 
+                desc: "Kabel charger selalu rusak di bagian ujung. Isolasi udah 5 lapis tetap putus. Maling kabel charger adalah musuh bebuyutan!" 
+            },
+            { 
+                name: "Kodam Sate Kambing", 
+                emoji: "🍢", 
+                desc: "Khodam pelindung pecinta sate. Selalu dapet tusuk yang dagingnya gede, bumbunya medok, tapi bau kambing nempel 3 hari." 
+            }
+        ];
+
+        function cekKodam() {
+            const nama = document.getElementById('namaInput').value.trim();
+            
+            if (!nama) {
+                alert("Masukkan nama dulu dong! 🤔");
+                return;
+            }
+            
+            // Show loading
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('result').classList.remove('show');
+            
+            // Simulate "checking" delay (1.5 seconds)
+            setTimeout(() => {
+                // Generate random kodam based on name length and char codes
+                let seed = 0;
+                for (let i = 0; i < nama.length; i++) {
+                    seed += nama.charCodeAt(i);
+                }
+                const randomIndex = seed % kodamList.length;
+                const kodam = kodamList[randomIndex];
+                
+                // Display result
+                document.getElementById('emoji').textContent = kodam.emoji;
+                document.getElementById('kodamName').textContent = kodam.name;
+                document.getElementById('kodamDesc').textContent = kodam.desc;
+                
+                // Hide loading, show result
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('result').classList.add('show');
+                
+                // Add sparkle effects
+                createSparkles();
+            }, 1500);
+        }
+        
+        function createSparkles() {
+            const container = document.querySelector('.container');
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'sparkle';
+                    sparkle.style.left = Math.random() * 100 + '%';
+                    sparkle.style.top = Math.random() * 100 + '%';
+                    container.appendChild(sparkle);
+                    
+                    setTimeout(() => sparkle.remove(), 1000);
+                }, i * 200);
+            }
+        }
+        
+        // Allow Enter key to submit
+        document.getElementById('namaInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                cekKodam();
+            }
+        });
+    </script>
+</body>
+</html>
